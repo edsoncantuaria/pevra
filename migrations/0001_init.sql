@@ -1,0 +1,12 @@
+CREATE TABLE users (id TEXT PRIMARY KEY, company TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires_at TEXT NOT NULL);
+CREATE TABLE reset_tokens (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires_at TEXT NOT NULL, used_at TEXT);
+CREATE TABLE equipment (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, serial TEXT NOT NULL DEFAULT '', daily_cents INTEGER NOT NULL, deposit_cents INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'galpao', notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+CREATE TABLE customers (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, document TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+CREATE TABLE reservations (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, equipment_id TEXT NOT NULL, customer_id TEXT NOT NULL, starts_at TEXT NOT NULL, ends_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'reservada', total_cents INTEGER NOT NULL, deposit_cents INTEGER NOT NULL DEFAULT 0, contract_number TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE charges (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, reservation_id TEXT NOT NULL, label TEXT NOT NULL, total_cents INTEGER NOT NULL, installments INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'aberta', created_at TEXT NOT NULL);
+CREATE TABLE payments (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, charge_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, method TEXT NOT NULL, provider TEXT NOT NULL DEFAULT 'manual', provider_ref TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'confirmado', created_at TEXT NOT NULL);
+CREATE TABLE inspections (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, reservation_id TEXT NOT NULL, condition TEXT NOT NULL, damage_cents INTEGER NOT NULL DEFAULT 0, notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+CREATE INDEX idx_equipment_user ON equipment(user_id, status);
+CREATE INDEX idx_reservations_user ON reservations(user_id, starts_at);
+CREATE INDEX idx_charges_user ON charges(user_id, status);

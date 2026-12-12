@@ -1,0 +1,23 @@
+name = "pevra"
+main = "src/worker/index.ts"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pevra-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+APP_URL = "http://127.0.0.1:8871"
+
+# Fotos dos equipamentos. Local: wrangler dev --local simula o R2.
+# Produção: npx wrangler r2 bucket create pevra-photos (antes do deploy).
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "pevra-photos"
