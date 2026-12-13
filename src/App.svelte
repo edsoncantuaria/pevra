@@ -31,6 +31,21 @@
     { value: 'es', label: 'Español', flag: '/flags/es.svg', code: 'ES' },
   ] as const;
   let infoOpen = $state<string | null>(null);
+  let boardQuery = $state('');
+  let boardFilter = $state<'all' | 'galpao' | 'reservado' | 'rua' | 'atrasado' | 'oficina'>('all');
+  let eqOpen = $state(false);
+  let cuOpen = $state(false);
+  let resOpen = $state(false);
+  let payCharge = $state<any>(null);
+  let payMenu = $state<string | null>(null);
+  const lateCount = $derived(data.equipment.filter((e: any) => e.status === 'atrasado').length);
+  const boardCounts = $derived(Object.fromEntries(['galpao', 'reservado', 'rua', 'atrasado', 'oficina'].map((s) => [s, data.equipment.filter((e: any) => e.status === s).length])));
+  const openChargesTotal = $derived(data.charges.reduce((a: number, c: any) => a + Math.max(0, c.total_cents - c.paid_cents), 0));
+  const filteredBoard = $derived(data.equipment.filter((e: any) => {
+    const q = boardQuery.trim().toLowerCase();
+    const hit = !q || e.name.toLowerCase().includes(q) || String(e.serial || '').toLowerCase().includes(q);
+    return hit && (boardFilter === 'all' || e.status === boardFilter);
+  }));
   let confirmBox = $state<{ body: string; action: string; run: () => void } | null>(null);
   const askConfirm = (body: string, action: string, run: () => void) => { confirmBox = { body, action, run }; };
   function pickerKey(e: KeyboardEvent) {
@@ -111,7 +126,7 @@
   }
   function resetEqForm() {
     eq = { name: '', category: '', serial: '', daily: '', deposit: '', status: 'galpao', notes: '' };
-    editingId = null; photoFile = null; currentPhoto = '';
+    editingId = null; photoFile = null; currentPhoto = ''; eqOpen = false;
     if (photoPreview) URL.revokeObjectURL(photoPreview);
     photoPreview = '';
   }
@@ -120,7 +135,7 @@
     eq = { name: item.name, category: item.category, serial: item.serial, daily: String(item.daily_cents / 100),
       deposit: String(item.deposit_cents / 100), status: item.status === 'oficina' ? 'oficina' : 'galpao', notes: item.notes || '' };
     currentPhoto = item.photo_url || ''; photoFile = null; photoPreview = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    eqOpen = true;
   }
   const demoBoard = [
     { name: 'Gerador 15 kVA', category: 'gerador', status: 'galpao' },
@@ -158,7 +173,6 @@
   </div></div>
 {/snippet}
 {#snippet icon(name: string)}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html tabIcon[name]}</svg>{/snippet}
-{#snippet emptyThumb()}<span class="thumb thumb-empty" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5-9 9"/></svg></span>{/snippet}
 {#snippet toast()}
   {#if error}<div class="toast toast-err" role="alert"><span>! {error}</span><button aria-label={t('close')} onclick={() => (error = '')}>×</button></div>{/if}
   {#if notice}<div class="toast toast-ok" role="status"><span>{notice}</span><button aria-label={t('close')} onclick={() => (notice = '')}>×</button></div>{/if}
@@ -196,8 +210,9 @@
   {:else if view !== 'auth'}<button class="btn ghost" onclick={() => { authMode = 'login'; view = 'auth'; }}>{t('login')}</button>{/if}
 </header>
 {@render toast()}
+{#if payMenu}<button type="button" class="menu-back" aria-hidden="true" tabindex="-1" onclick={() => (payMenu = null)}></button>{/if}
 {#if confirmBox}
-  <div class="modal-back" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) confirmBox = null; }}>
+  <div class="modal-back modal-back-top" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) confirmBox = null; }}>
     <div class="modal" role="alertdialog" aria-modal="true" aria-label={confirmBox.body}>
       <p>{confirmBox.body}</p>
       <div class="modal-actions">
@@ -208,23 +223,113 @@
   </div>
 {/if}
 
+{#if eqOpen}
+  <div class="modal-back" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) resetEqForm(); }}>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label={editingId ? t('edit') : t('newEquipment')}>
+      <button type="button" class="modal-x" aria-label={t('close')} onclick={resetEqForm}>×</button>
+        <form class="modal-form" onsubmit={(e) => { e.preventDefault(); act(async () => {
+            const payload = { ...eq, daily_cents: Math.round(moneyIn(eq.daily) * 100), deposit_cents: Math.round(moneyIn(eq.deposit || '0') * 100) };
+            if (editingId) { await api(`/api/equipment/${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) }); await uploadPhoto(editingId); }
+            else { const created = await api('/api/equipment', { method: 'POST', body: JSON.stringify(payload) }); await uploadPhoto(created.id); }
+            resetEqForm();
+          }); }}>
+          <h2>{editingId ? t('edit') : t('newEquipment')}</h2><div class="grid2">
+            <div><label for="eq-name">{t('name')}</label><input id="eq-name" bind:value={eq.name} required /></div>
+            <div><label for="eq-cat">{t('category')}</label><input id="eq-cat" bind:value={eq.category} /></div>
+            <div><label for="eq-serial">{t('serial')}</label><input id="eq-serial" bind:value={eq.serial} /></div>
+            <div><label for="eq-daily">{t('daily')}</label><input id="eq-daily" inputmode="decimal" bind:value={eq.daily} required /></div>
+            <div><label for="eq-dep">{t('deposit')}</label><input id="eq-dep" inputmode="decimal" bind:value={eq.deposit} /></div>
+            {@render picker('eq-status', t('board'), eq.status, [{ value: 'galpao', label: t('galpao') }, { value: 'oficina', label: t('oficina') }], (v) => (eq.status = v))}
+          </div>
+          <span class="fld-label">{editingId && currentPhoto ? t('changePhoto') : t('photo')}</span>
+          {#if photoPreview || currentPhoto}<img class="form-photo" src={photoPreview || currentPhoto} alt="{t('photoAlt')} {eq.name}" />{/if}
+          <div class="filepick">
+            <button type="button" class="btn ghost" onclick={() => document.getElementById('eq-photo')?.click()}>{t('choosePhoto')}</button>
+            <span>{photoFile ? photoFile.name : t('noPhoto')}</span>
+          </div>
+          <input class="sr-only" id="eq-photo" type="file" tabindex="-1" aria-label={t('photo')} accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onchange={pickPhoto} />
+          <p class="hint">{t('photoHint')}</p>
+          {#if editingId && currentPhoto && !photoFile}<p><button type="button" class="btn ghost small" onclick={() => askConfirm(t('confirmRemovePhoto'), t('yesRemove'), () => act(async () => { await api(`/api/equipment/${editingId}/photo`, { method: 'DELETE' }); currentPhoto = ''; }))}>{t('removePhoto')}</button></p>{/if}
+          <p><button class="btn">{t('save')}</button> <button type="button" class="btn ghost" onclick={resetEqForm}>{t('cancel')}</button>
+          {#if editingId}<button type="button" class="btn ghost" onclick={resetEqForm}>{t('cancelEdit')}</button>{/if}</p>
+        </form>
+    </div>
+  </div>
+{/if}
+{#if cuOpen}
+  <div class="modal-back" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) cuOpen = false; }}>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label={t('newCustomer')}>
+      <button type="button" class="modal-x" aria-label={t('close')} onclick={() => (cuOpen = false)}>×</button>
+        <form class="modal-form" onsubmit={(e) => { e.preventDefault(); act(async () => { await api('/api/customers', { method: 'POST', body: JSON.stringify(cu) }); cu = { name: '', document: '', email: '', phone: '', address: '' }; cuOpen = false; }); }}>
+          <h2>{t('newCustomer')}</h2><div class="grid2">
+            <div><label for="cu-name">{t('name')}</label><input id="cu-name" bind:value={cu.name} required /></div>
+            <div><label for="cu-doc">{t('document')}</label><input id="cu-doc" bind:value={cu.document} /></div>
+            <div><label for="cu-email">{t('email')}</label><input id="cu-email" type="email" bind:value={cu.email} /></div>
+            <div><label for="cu-phone">{t('phone')}</label><input id="cu-phone" bind:value={cu.phone} /></div>
+            <div><label for="cu-addr">{t('address')}</label><input id="cu-addr" bind:value={cu.address} /></div>
+          </div><p><button class="btn">{t('save')}</button> <button type="button" class="btn ghost" onclick={() => { cu = { name: '', document: '', email: '', phone: '', address: '' }; cuOpen = false; }}>{t('cancel')}</button></p>
+        </form>
+    </div>
+  </div>
+{/if}
+{#if resOpen}
+  <div class="modal-back" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) resOpen = false; }}>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label={t('newReservation')}>
+      <button type="button" class="modal-x" aria-label={t('close')} onclick={() => (resOpen = false)}>×</button>
+        <form class="modal-form" onsubmit={(e) => { e.preventDefault(); act(async () => { const st = parseMasked(res.starts_at), en = parseMasked(res.ends_at); if (!st || !en || en <= st) throw new Error(t('errDate')); await api('/api/reservations', { method: 'POST', body: JSON.stringify({ ...res, starts_at: st.toISOString(), ends_at: en.toISOString(), installments: Number(res.installments) }) }); resOpen = false; }); }}>
+          <h2>{t('newReservation')}</h2><div class="grid2">
+            {@render picker('res-eq', t('equipment'), res.equipment_id, data.equipment.map((item: any) => ({ value: item.id, label: `${item.name} · ${money(item.daily_cents)}` })), (v) => (res.equipment_id = v))}
+            {@render picker('res-cu', t('customer'), res.customer_id, customers.map((c: any) => ({ value: c.id, label: c.name })), (v) => (res.customer_id = v))}
+            <div><label for="res-start">{t('starts')}</label><input id="res-start" inputmode="numeric" placeholder={t('dateHint')} value={res.starts_at} oninput={(e) => (res.starts_at = maskDate((e.target as HTMLInputElement).value))} required /></div>
+            <div><label for="res-end">{t('ends')}</label><input id="res-end" inputmode="numeric" placeholder={t('dateHint')} value={res.ends_at} oninput={(e) => (res.ends_at = maskDate((e.target as HTMLInputElement).value))} required /></div>
+            {@render picker('res-inst', t('installments'), String(res.installments), Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `${i + 1}x` })), (v) => (res.installments = Number(v)))}
+          </div><p><button class="btn">{t('reserve')}</button> <button type="button" class="btn ghost" onclick={() => (resOpen = false)}>{t('cancel')}</button></p>
+        </form>
+    </div>
+  </div>
+{/if}
+{#if returning}
+  <div class="modal-back" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) returning = null; }}>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label={t('returnIt')}>
+      <button type="button" class="modal-x" aria-label={t('close')} onclick={() => (returning = null)}>×</button>
+          <form class="modal-form" onsubmit={(e) => { e.preventDefault(); act(async () => { await api(`/api/reservations/${returning.id}/return`, { method: 'POST', body: JSON.stringify({ condition: ret.condition, damage_cents: Math.round(moneyIn(ret.damage || '0') * 100), notes: ret.notes }) }); returning = null; }); }}>
+            <h2>{t('returnIt')} · {returning.equipment_name}</h2>
+            {@render picker('ret-cond', t('condition'), ret.condition, [{ value: 'ok', label: t('ok') }, { value: 'avaria', label: t('avaria') }, { value: 'oficina', label: t('toWorkshop') }], (v) => (ret.condition = v))}
+            <label for="ret-damage">{t('damage')}</label><input id="ret-damage" inputmode="decimal" bind:value={ret.damage} />
+            <label for="ret-notes">{t('notes')}</label><textarea id="ret-notes" bind:value={ret.notes}></textarea>
+            <p><button class="btn">{t('confirmReturn')}</button> <button type="button" class="btn ghost" onclick={() => (returning = null)}>{t('cancel')}</button></p>
+          </form>
+    </div>
+  </div>
+{/if}
+{#if payCharge}
+  <div class="modal-back" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) payCharge = null; }}>
+    <div class="modal" role="dialog" aria-modal="true" aria-label={t('payPartial')}>
+      <button type="button" class="modal-x" aria-label={t('close')} onclick={() => (payCharge = null)}>×</button>
+      <form class="modal-form" onsubmit={(e) => { e.preventDefault(); act(async () => { await api(`/api/charges/${payCharge.id}/payments`, { method: 'POST', body: JSON.stringify({ amount_cents: Math.round(moneyIn(payAmounts[payCharge.id] || '0') * 100), method: 'pix' }) }); payCharge = null; }); }}>
+        <h2>{t('payPartial')} · {payCharge.label}</h2>
+        <label for="pay-modal">{t('amount')}</label><input id="pay-modal" inputmode="decimal" bind:value={payAmounts[payCharge.id]} />
+        <p><button class="btn">{t('receive')}</button> <button type="button" class="btn ghost" onclick={() => (payCharge = null)}>{t('cancel')}</button></p>
+      </form>
+    </div>
+  </div>
+{/if}
+
 {#if view === 'landing'}
   <main>
     <section class="hero"><div class="hero-inner">
-      <div>
         <h1>{t('tagline')}</h1>
         <p>{t('sub')}</p>
         <button class="btn" onclick={() => { authMode = 'register'; view = 'auth'; }}>{t('start')}</button>
-      </div>
-      <div class="board" aria-label={t('board')}>
-        <div class="board-head"><h2>{t('today')}</h2>{@render info('board', t('infoBoard'))}</div>
-        <table class="rows"><tbody>
-          {#each demoBoard as item}
-            <tr><td>{@render emptyThumb()}</td><td><strong>{item.name}</strong></td>
-              <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td></tr>
-          {/each}
-        </tbody></table>
-      </div>
+    </div></section>
+    <section class="demo"><div class="board" aria-label={t('board')}>
+      <div class="board-head"><h2>{t('today')}</h2>{@render info('board', t('infoBoard'))}</div>
+      <table class="rows"><tbody>
+        {#each demoBoard as item}
+          <tr><td><strong>{item.name}</strong></td>
+            <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td></tr>
+        {/each}
+      </tbody></table>
     </div></section>
     <section class="flow"><div class="flow-inner">
       <section><div class="num">1</div><h3>{t('flow1')}</h3><p>{t('flow1d')}</p></section>
@@ -246,92 +351,42 @@
 {:else}
   <div class="shell">
     <nav class="bays-nav" aria-label="Pevra">
-      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}>{@render icon(tb)}{t(tb)}</button>{/each}
+      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}>{@render icon(tb)}{t(tb)}{#if tb === 'board' && lateCount}<span class="nav-badge" title={t('atrasado')}>{lateCount}</span>{/if}</button>{/each}
     </nav>
     <main class="main">
       {#if tab === 'board'}
         <h1>{t('today')} {@render info('board', t('infoBoard'))}</h1>
-        <div class="counts">
+        <input class="search" type="search" placeholder={t('searchBoard')} aria-label={t('searchBoard')} bind:value={boardQuery} />
+        <div class="chips" role="group" aria-label={t('board')}>
+          <button type="button" class="chip" aria-pressed={boardFilter === 'all'} onclick={() => (boardFilter = 'all')}>{t('all')} <b>{data.equipment.length}</b></button>
           {#each ['galpao', 'reservado', 'rua', 'atrasado', 'oficina'] as s}
-            <span class="st-{s}">{t(s as Key)}: <b>{data.equipment.filter((e: any) => e.status === s).length}</b></span>
+            <button type="button" class="chip st-{s}" aria-pressed={boardFilter === s} onclick={() => (boardFilter = boardFilter === s ? 'all' : (s as typeof boardFilter))}>{t(s as Key)} <b>{boardCounts[s]}</b></button>
           {/each}
-          <span>{t('charges')}: <b>{money(data.charges.reduce((a: number, c: any) => a + Math.max(0, c.total_cents - c.paid_cents), 0))}</b></span>
+          {#if openChargesTotal > 0}<button type="button" class="chip chip-charges" onclick={() => (tab = 'charges')}>{t('openCharges')} <b>{money(openChargesTotal)}</b></button>{/if}
         </div>
-        <table class="rows"><thead><tr><th>{t('photo')}</th><th>{t('name')}</th><th>{t('serial')}</th><th>{t('daily')}</th><th>{t('board')}</th></tr></thead><tbody>
-          {#each data.equipment as item}
-            <tr><td>{#if item.photo_url}<img class="thumb" src={item.photo_url} alt="{t('photoAlt')} {item.name}" />{:else}{@render emptyThumb()}{/if}</td>
+        <table class="rows"><thead><tr><th>{t('name')}</th><th>{t('serial')}</th><th>{t('daily')}</th><th>{t('board')}</th></tr></thead><tbody>
+          {#each filteredBoard as item}
+            <tr>
               <td><strong>{item.name}</strong></td><td class="meta">{item.serial}</td><td>{money(item.daily_cents)}</td>
               <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td></tr>
-          {:else}<tr><td class="empty-cell" colspan="5">{t('empty')}</td></tr>{/each}
+          {:else}<tr><td class="empty-cell" colspan="4"><span class="empty">{t('emptyBoard')}</span><button class="btn" onclick={() => { resetEqForm(); eqOpen = true; }}>{t('newEquipment')}</button></td></tr>{/each}
         </tbody></table>
       {:else if tab === 'equipment'}
-        <h1>{t('equipment')}</h1>
-        <form class="panel" onsubmit={(e) => { e.preventDefault(); act(async () => {
-            const payload = { ...eq, daily_cents: Math.round(moneyIn(eq.daily) * 100), deposit_cents: Math.round(moneyIn(eq.deposit || '0') * 100) };
-            if (editingId) { await api(`/api/equipment/${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) }); await uploadPhoto(editingId); }
-            else { const created = await api('/api/equipment', { method: 'POST', body: JSON.stringify(payload) }); await uploadPhoto(created.id); }
-            resetEqForm();
-          }); }}>
-          <h2>{editingId ? t('edit') : t('addEquipment')}</h2><div class="grid2">
-            <div><label for="eq-name">{t('name')}</label><input id="eq-name" bind:value={eq.name} required /></div>
-            <div><label for="eq-cat">{t('category')}</label><input id="eq-cat" bind:value={eq.category} /></div>
-            <div><label for="eq-serial">{t('serial')}</label><input id="eq-serial" bind:value={eq.serial} /></div>
-            <div><label for="eq-daily">{t('daily')}</label><input id="eq-daily" inputmode="decimal" bind:value={eq.daily} required /></div>
-            <div><label for="eq-dep">{t('deposit')}</label><input id="eq-dep" inputmode="decimal" bind:value={eq.deposit} /></div>
-            {@render picker('eq-status', t('board'), eq.status, [{ value: 'galpao', label: t('galpao') }, { value: 'oficina', label: t('oficina') }], (v) => (eq.status = v))}
-          </div>
-          <span class="fld-label">{editingId && currentPhoto ? t('changePhoto') : t('photo')}</span>
-          {#if photoPreview || currentPhoto}<img class="form-photo" src={photoPreview || currentPhoto} alt="{t('photoAlt')} {eq.name}" />{/if}
-          <div class="filepick">
-            <button type="button" class="btn ghost" onclick={() => document.getElementById('eq-photo')?.click()}>{t('choosePhoto')}</button>
-            <span>{photoFile ? photoFile.name : t('noPhoto')}</span>
-          </div>
-          <input class="sr-only" id="eq-photo" type="file" tabindex="-1" aria-label={t('photo')} accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onchange={pickPhoto} />
-          <p class="hint">{t('photoHint')}</p>
-          {#if editingId && currentPhoto && !photoFile}<p><button type="button" class="btn ghost small" onclick={() => askConfirm(t('confirmRemovePhoto'), t('yesRemove'), () => act(async () => { await api(`/api/equipment/${editingId}/photo`, { method: 'DELETE' }); currentPhoto = ''; }))}>{t('removePhoto')}</button></p>{/if}
-          <p><button class="btn">{t('save')}</button>
-          {#if editingId}<button type="button" class="btn ghost" onclick={resetEqForm}>{t('cancelEdit')}</button>{/if}</p>
-        </form>
+        <div class="page-head"><h1>{t('equipment')}</h1><button class="btn" onclick={() => { resetEqForm(); eqOpen = true; }}>{t('newEquipment')}</button></div>
         <table class="rows"><thead><tr><th>{t('photo')}</th><th>{t('name')}</th><th>{t('category')}</th><th>{t('daily')}</th><th>{t('board')}</th><th></th></tr></thead><tbody>
-          {#each data.equipment as item}<tr><td>{#if item.photo_url}<img class="thumb" src={item.photo_url} alt="{t('photoAlt')} {item.name}" />{:else}{@render emptyThumb()}{/if}</td><td><strong>{item.name}</strong><br />{item.serial}</td><td>{item.category}</td><td>{money(item.daily_cents)}</td>
+          {#each data.equipment as item}<tr><td>{#if item.photo_url}<img class="thumb" src={item.photo_url} alt="{t('photoAlt')} {item.name}" />{/if}</td><td><strong>{item.name}</strong><br />{item.serial}</td><td>{item.category}</td><td>{money(item.daily_cents)}</td>
             <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td>
             <td><button class="btn ghost small" onclick={() => startEdit(item)}>{t('edit')}</button>
             <button class="btn ghost small" onclick={() => act(() => api(`/api/equipment/${item.id}`, { method: 'PATCH', body: JSON.stringify({ status: item.status === 'oficina' ? 'galpao' : 'oficina' }) }))}>{item.status === 'oficina' ? t('galpao') : t('oficina')}</button></td></tr>{/each}
         </tbody></table>
       {:else if tab === 'customers'}
-        <h1>{t('customers')}</h1>
-        <form class="panel" onsubmit={(e) => { e.preventDefault(); act(async () => { await api('/api/customers', { method: 'POST', body: JSON.stringify(cu) }); cu = { name: '', document: '', email: '', phone: '', address: '' }; }); }}>
-          <h2>{t('addCustomer')}</h2><div class="grid2">
-            <div><label for="cu-name">{t('name')}</label><input id="cu-name" bind:value={cu.name} required /></div>
-            <div><label for="cu-doc">{t('document')}</label><input id="cu-doc" bind:value={cu.document} /></div>
-            <div><label for="cu-email">{t('email')}</label><input id="cu-email" type="email" bind:value={cu.email} /></div>
-            <div><label for="cu-phone">{t('phone')}</label><input id="cu-phone" bind:value={cu.phone} /></div>
-            <div><label for="cu-addr">{t('address')}</label><input id="cu-addr" bind:value={cu.address} /></div>
-          </div><p><button class="btn">{t('save')}</button></p>
-        </form>
+        <div class="page-head"><h1>{t('customers')}</h1><button class="btn" onclick={() => (cuOpen = true)}>{t('newCustomer')}</button></div>
         <table class="rows"><thead><tr><th>{t('name')}</th><th>{t('document')}</th><th>{t('phone')}</th><th>{t('email')}</th></tr></thead><tbody>
           {#each customers as c}<tr><td><strong>{c.name}</strong></td><td>{c.document}</td><td>{c.phone}</td><td>{c.email}</td></tr>{/each}
         </tbody></table>
       {:else if tab === 'reservations'}
-        <h1>{t('reservations')}</h1>
-        <form class="panel" onsubmit={(e) => { e.preventDefault(); act(async () => { const st = parseMasked(res.starts_at), en = parseMasked(res.ends_at); if (!st || !en || en <= st) throw new Error(t('errDate')); await api('/api/reservations', { method: 'POST', body: JSON.stringify({ ...res, starts_at: st.toISOString(), ends_at: en.toISOString(), installments: Number(res.installments) }) }); }); }}>
-          <h2>{t('newReservation')}</h2><div class="grid2">
-            {@render picker('res-eq', t('equipment'), res.equipment_id, data.equipment.map((item: any) => ({ value: item.id, label: `${item.name} · ${money(item.daily_cents)}` })), (v) => (res.equipment_id = v))}
-            {@render picker('res-cu', t('customer'), res.customer_id, customers.map((c: any) => ({ value: c.id, label: c.name })), (v) => (res.customer_id = v))}
-            <div><label for="res-start">{t('starts')}</label><input id="res-start" inputmode="numeric" placeholder={t('dateHint')} value={res.starts_at} oninput={(e) => (res.starts_at = maskDate((e.target as HTMLInputElement).value))} required /></div>
-            <div><label for="res-end">{t('ends')}</label><input id="res-end" inputmode="numeric" placeholder={t('dateHint')} value={res.ends_at} oninput={(e) => (res.ends_at = maskDate((e.target as HTMLInputElement).value))} required /></div>
-            {@render picker('res-inst', t('installments'), String(res.installments), Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `${i + 1}x` })), (v) => (res.installments = Number(v)))}
-          </div><p><button class="btn">{t('reserve')}</button></p>
-        </form>
-        {#if returning}
-          <form class="panel" onsubmit={(e) => { e.preventDefault(); act(async () => { await api(`/api/reservations/${returning.id}/return`, { method: 'POST', body: JSON.stringify({ condition: ret.condition, damage_cents: Math.round(moneyIn(ret.damage || '0') * 100), notes: ret.notes }) }); returning = null; }); }}>
-            <h2>{t('returnIt')} · {returning.equipment_name}</h2>
-            {@render picker('ret-cond', t('condition'), ret.condition, [{ value: 'ok', label: t('ok') }, { value: 'avaria', label: t('avaria') }, { value: 'oficina', label: t('toWorkshop') }], (v) => (ret.condition = v))}
-            <label for="ret-damage">{t('damage')}</label><input id="ret-damage" inputmode="decimal" bind:value={ret.damage} />
-            <label for="ret-notes">{t('notes')}</label><textarea id="ret-notes" bind:value={ret.notes}></textarea>
-            <p><button class="btn">{t('confirmReturn')}</button></p>
-          </form>
-        {/if}
+        <div class="page-head"><h1>{t('reservations')}</h1><button class="btn" onclick={() => (resOpen = true)}>{t('newReservation')}</button></div>
+
         <table class="rows"><thead><tr><th>{t('contract')}</th><th>{t('equipment')}</th><th>{t('customer')}</th><th>{t('starts')}</th><th>{t('total')}</th><th></th></tr></thead><tbody>
           {#each data.reservations as r}<tr><td><strong>{r.contract_number}</strong><br />{r.status}</td><td>{#if r.equipment_photo_url}<img class="thumb" src={r.equipment_photo_url} alt="{t('photoAlt')} {r.equipment_name}" />{/if} {r.equipment_name}</td><td>{r.customer_name}</td>
             <td>{dateFmt(r.starts_at)} → {dateFmt(r.ends_at)}</td><td>{money(r.total_cents + r.deposit_cents)}</td>
@@ -346,15 +401,21 @@
             <td>{money(ch.total_cents)}</td><td>{money(ch.paid_cents)}</td><td>{money(ch.total_cents - ch.paid_cents)}</td>
             <td>{ch.installments}x {money(ch.parts[0])}</td>
             <td>{#if ch.state !== 'paga'}
-              <label for="pay-{ch.id}">{t('amount')}</label><input id="pay-{ch.id}" inputmode="decimal" bind:value={payAmounts[ch.id]} />
-              <button class="btn small" onclick={() => act(() => api(`/api/charges/${ch.id}/payments`, { method: 'POST', body: JSON.stringify({ amount_cents: Math.round(moneyIn(payAmounts[ch.id] || '0') * 100), method: 'pix' }) }))}>{t('payPartial')}</button>
-              <button class="btn ghost small" onclick={() => act(async () => { const r = await api(`/api/charges/${ch.id}/checkout`, { method: 'POST', body: JSON.stringify({ provider: data.providers.mercadoPago ? 'mercadopago' : 'stripe' }) }); location.href = r.url; })}>{t('chargeOnline')}</button>
+              <span class="row-actions">
+                <button class="btn small" onclick={() => (payCharge = ch)}>{t('receive')}</button>
+                <button type="button" class="btn ghost small row-menu-btn" aria-label={t('moreActions')} aria-haspopup="menu" aria-expanded={payMenu === ch.id} onclick={() => (payMenu = payMenu === ch.id ? null : ch.id)}>…</button>
+                {#if payMenu === ch.id}
+                  <span class="row-menu" role="menu">
+                    <button type="button" role="menuitem" onclick={() => { payMenu = null; act(async () => { const r = await api(`/api/charges/${ch.id}/checkout`, { method: 'POST', body: JSON.stringify({ provider: data.providers.mercadoPago ? 'mercadopago' : 'stripe' }) }); location.href = r.url; }); }}>{t('chargeOnline')}</button>
+                  </span>
+                {/if}
+              </span>
             {/if}</td></tr>{/each}
         </tbody></table>
       {/if}
     </main>
     <nav class="bottombar" aria-label="Pevra">
-      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}>{@render icon(tb)}{t(tb)}</button>{/each}
+      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}>{@render icon(tb)}{t(tb)}{#if tb === 'board' && lateCount}<span class="nav-badge" title={t('atrasado')}>{lateCount}</span>{/if}</button>{/each}
     </nav>
   </div>
 {/if}
