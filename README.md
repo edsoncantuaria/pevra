@@ -4,6 +4,8 @@
 
 Yard and rentals. Pevra runs an equipment rental business: a shadow board of the yard (in the yard, booked, out, late, workshop), customers, equipment photos on the board, list and bookings, bookings with period locking, numbered contracts, Pix/card charges in up to 12 installments with partial payments, and returns with inspection and damage charges.
 
+Visual identity: the landing page is the warehouse wall in deep green (#27451F) with the shadow board — full silhouette at home, hollow outline in the state's color when out — set in Encode Sans; tapping a silhouette opens the short sheet with daily rate, deposit and locked period (fictional data), and the demo button shows the equipment unhooking from the wall on pickup and fitting back on return. On mobile, the landing navigation is a simplified floor plan docked at the bottom of the screen. In the signed-in app, the sidebar (and the bottom bar on mobile) is the green wall with a yellow marker on the active item; yellow stays reserved for actions and focus.
+
 ![Yard board](docs/assets/quadro-1440.png)
 ![Landing](docs/assets/landing-1440.png)
 

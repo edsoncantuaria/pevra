@@ -4,6 +4,8 @@
 
 Galpón y alquileres. Pevra es el sistema de un alquiler de equipos: tablero de sombras del galpón (en el galpón, reservado, afuera, atrasado, taller), clientes, reservas con bloqueo de período, contrato numerado, cobro con Pix/tarjeta en hasta 12 cuotas y pago parcial, y devolución con inspección y daño.
 
+Identidad visual: la landing es la pared del galpón en verde profundo (#27451F) con el tablero de sombras — silueta llena en casa, contorno vacío en el color del estado cuando está afuera — en tipografía Encode Sans; tocar una silueta abre la ficha corta con diaria, garantía y período bloqueado (datos ficticios), y el botón de demostración muestra al equipo soltándose de la pared en el retiro y encajando de vuelta en la devolución. En el celular, la navegación de la landing es un plano simplificado al pie de la pantalla. En la app con sesión iniciada, la lateral (y la barra inferior en el celular) es la pared verde con marcador amarillo en el ítem activo; el amarillo queda reservado a la acción y el foco.
+
 ![Tablero del galpón](docs/assets/quadro-1440.png)
 ![Landing](docs/assets/landing-1440.png)
 

@@ -4,6 +4,8 @@
 
 Galpão e locações. O Pevra é o sistema de uma locadora de equipamentos: quadro de sombras do galpão (no galpão, reservado, na rua, atrasado, oficina), clientes, reservas com trava de período, contrato numerado, cobrança com Pix/cartão em até 12x e pagamento parcial, e devolução com vistoria e avaria.
 
+Identidade visual: a landing é a parede do galpão em verde profundo (#27451F) com o quadro de sombras — silhueta cheia no galpão, contorno vazado no cor do estado na rua — e tipografia Encode Sans; tocar numa silhueta abre a ficha curta com diária, caução e período travado (dados fictícios), e o botão de demonstração mostra o equipamento se soltando da parede na retirada e encaixando de volta na devolução. No celular, a navegação da landing é uma planta baixa simplificada no pé da tela. No app logado, a lateral (e a barra inferior no celular) é a parede verde com marcador amarelo no item ativo; o amarelo fica contido em ação e foco.
+
 ![Quadro do galpão](docs/assets/quadro-1440.png)
 ![Landing](docs/assets/landing-1440.png)
 
