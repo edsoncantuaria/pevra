@@ -53,22 +53,7 @@
 
   const money = (cents: number) => (cents / 100).toLocaleString(lang === 'en' ? 'en-US' : lang === 'es' ? 'es-ES' : 'pt-BR', { style: 'currency', currency: 'BRL' });
   const dateFmt = (s: string) => new Date(s).toLocaleString(lang === 'en' ? 'en-US' : lang === 'es' ? 'es-ES' : 'pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  const statusIcon: Record<string, string> = { galpao: '▣', reservado: '◷', rua: '➜', atrasado: '!', oficina: '⚒', aberta: '○', parcial: '◐', paga: '✓' };
-  const statusColor: Record<string, string> = { galpao: '#27451F', reservado: '#5B3FA8', rua: '#2B5CE6', atrasado: '#B3122E', oficina: '#8A5200' };
 
-  function silhouette(category: string, status: string): string {
-    const c = statusColor[status] || '#27451F';
-    const k = category.toLowerCase();
-    let shape: string;
-    if (k.includes('gerador') || k.includes('generator')) shape = `<rect x='14' y='22' width='72' height='34' rx='4'/><circle cx='32' cy='39' r='9' fill='#F4F1E3'/><rect x='52' y='30' width='24' height='6' fill='#F4F1E3'/>`;
-    else if (k.includes('andaime') || k.includes('scaffold')) shape = `<path d='M22 58V12h8v46M70 58V12h8v46M22 24h56M22 42h56M30 12l40 46M70 12L30 58' stroke='${c}' stroke-width='6' fill='none'/>`;
-    else if (k.includes('betoneira') || k.includes('mixer')) shape = `<ellipse cx='46' cy='32' rx='26' ry='20'/><path d='M30 48l-8 12M62 48l8 12M18 60h56' stroke='${c}' stroke-width='6' fill='none'/>`;
-    else if (k.includes('compressor')) shape = `<rect x='16' y='34' width='58' height='20' rx='10'/><rect x='30' y='18' width='28' height='16' rx='3'/><circle cx='30' cy='58' r='6'/><circle cx='62' cy='58' r='6'/>`;
-    else if (k.includes('escada') || k.includes('ladder')) shape = `<path d='M34 60L46 10M66 60L54 10M40 42h20M44 28h12' stroke='${c}' stroke-width='6' fill='none'/>`;
-    else shape = `<rect x='16' y='26' width='52' height='26' rx='4'/><rect x='62' y='16' width='8' height='36'/><circle cx='30' cy='56' r='7'/><circle cx='58' cy='56' r='7'/>`;
-    const empty = status !== 'galpao' && status !== 'oficina';
-    return `<svg viewBox='0 0 100 68' role='img' aria-hidden='true'><g fill='${c}' opacity='${empty ? 0.48 : 1}'>${shape}</g>${empty ? `<ellipse cx='50' cy='62' rx='34' ry='4' fill='${c}' opacity='.75'/>` : ''}</svg>`;
-  }
 
   async function api(path: string, opts: RequestInit = {}): Promise<any> {
     const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
@@ -138,7 +123,13 @@
     { name: 'Compressor 10 pcm', category: 'compressor', status: 'reservado' },
   ];
   const tabs = ['board', 'equipment', 'customers', 'reservations', 'charges'] as const;
-  const tabIcon: Record<string, string> = { board: '▦', equipment: '⚙', customers: '☺', reservations: '◷', charges: 'R$' };
+  const tabIcon: Record<string, string> = {
+    board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+    equipment: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    customers: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M17.5 15.3c2.1.6 3.5 2.2 3.5 4.7"/>',
+    reservations: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    charges: '<path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/>',
+  };
 </script>
 
 {#snippet picker(id: string, label: string, value: string, options: { value: string; label: string }[], onpick: (v: string) => void)}
@@ -146,7 +137,7 @@
   <div class="picker">
     <button type="button" class="picker-btn" id={id} aria-haspopup="listbox" aria-expanded={openPicker === id}
       aria-labelledby="{id}-label {id}" onclick={() => (openPicker = openPicker === id ? null : id)}>
-      <span>{options.find((o) => o.value === value)?.label ?? t('selectHint')}</span><span aria-hidden="true">▾</span>
+      <span>{options.find((o) => o.value === value)?.label ?? t('selectHint')}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     {#if openPicker === id}
       <div class="picker-list" role="listbox" aria-labelledby="{id}-label" tabindex="-1" onkeydown={pickerKey}>
@@ -160,13 +151,15 @@
     {/if}
   </div></div>
 {/snippet}
+{#snippet icon(name: string)}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html tabIcon[name]}</svg>{/snippet}
+{#snippet emptyThumb()}<span class="thumb thumb-empty" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5-9 9"/></svg></span>{/snippet}
 {#snippet toast()}
   {#if error}<div class="toast toast-err" role="alert"><span>! {error}</span><button aria-label={t('close')} onclick={() => (error = '')}>×</button></div>{/if}
   {#if notice}<div class="toast toast-ok" role="status"><span>{notice}</span><button aria-label={t('close')} onclick={() => (notice = '')}>×</button></div>{/if}
 {/snippet}
 {#snippet info(id: string, text: string)}
   <span class="info-wrap"><button type="button" class="info" aria-label={text} aria-expanded={infoOpen === id}
-    onclick={() => (infoOpen = infoOpen === id ? null : id)}>ⓘ</button>
+    onclick={() => (infoOpen = infoOpen === id ? null : id)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
   {#if infoOpen === id}<span class="info-pop" role="note">{text}<button aria-label={t('close')} onclick={() => (infoOpen = null)}>×</button></span>{/if}</span>
 {/snippet}
 
@@ -176,7 +169,7 @@
   <div class="lang" role="group" aria-label="Idioma / Language / Idioma">
     {#each ['pt', 'en', 'es'] as l}<button aria-pressed={lang === l} onclick={() => (lang = l as Lang)}>{l.toUpperCase()}</button>{/each}
   </div>
-  {#if user}<span>{user.company}</span><button class="btn ghost small" onclick={() => act(async () => { await api('/api/auth/logout', { method: 'POST' }); user = null; view = 'landing'; })}>{t('logout')}</button>
+  {#if user}<span class="company">{user.company}</span><button class="btn ghost small" onclick={() => act(async () => { await api('/api/auth/logout', { method: 'POST' }); user = null; view = 'landing'; })}>{t('logout')}</button>
   {:else if view !== 'auth'}<button class="btn ghost" onclick={() => { authMode = 'login'; view = 'auth'; }}>{t('login')}</button>{/if}
 </header>
 {@render toast()}
@@ -194,27 +187,27 @@
 
 {#if view === 'landing'}
   <main>
-    <section class="hero perforated">
+    <section class="hero"><div class="hero-inner">
       <div>
         <h1>{t('tagline')}</h1>
         <p>{t('sub')}</p>
         <button class="btn" onclick={() => { authMode = 'register'; view = 'auth'; }}>{t('start')}</button>
       </div>
       <div class="board" aria-label={t('board')}>
-        <h2>{t('today')} {@render info('board', t('infoBoard'))}</h2>
-        <div class="bays">
+        <div class="board-head"><h2>{t('today')}</h2>{@render info('board', t('infoBoard'))}</div>
+        <table class="rows"><tbody>
           {#each demoBoard as item}
-            <div class="bay">{@html silhouette(item.category, item.status)}<div class="nm">{item.name}</div>
-              <span class="tag st-{item.status}">{statusIcon[item.status]} {t(item.status as Key)}</span></div>
+            <tr><td>{@render emptyThumb()}</td><td><strong>{item.name}</strong></td>
+              <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td></tr>
           {/each}
-        </div>
+        </tbody></table>
       </div>
-    </section>
-    <section class="flow">
+    </div></section>
+    <section class="flow"><div class="flow-inner">
       <section><div class="num">1</div><h3>{t('flow1')}</h3><p>{t('flow1d')}</p></section>
       <section><div class="num">2</div><h3>{t('flow2')}</h3><p>{t('flow2d')}</p></section>
       <section><div class="num">3</div><h3>{t('flow3')}</h3><p>{t('flow3d')}</p></section>
-    </section>
+    </div></section>
   </main>
 {:else if view === 'auth'}
   <main><form class="auth" onsubmit={submitAuth}>
@@ -230,24 +223,24 @@
 {:else}
   <div class="shell">
     <nav class="bays-nav" aria-label="Pevra">
-      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}><span>{tabIcon[tb]}</span>{t(tb)}</button>{/each}
+      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}>{@render icon(tb)}{t(tb)}</button>{/each}
     </nav>
     <main class="main">
       {#if tab === 'board'}
         <h1>{t('today')} {@render info('board', t('infoBoard'))}</h1>
         <div class="counts">
           {#each ['galpao', 'reservado', 'rua', 'atrasado', 'oficina'] as s}
-            <span class="st-{s}">{statusIcon[s]} {t(s as Key)}: {data.equipment.filter((e: any) => e.status === s).length}</span>
+            <span class="st-{s}">{t(s as Key)}: <b>{data.equipment.filter((e: any) => e.status === s).length}</b></span>
           {/each}
-          <span>{t('charges')}: {money(data.charges.reduce((a: number, c: any) => a + Math.max(0, c.total_cents - c.paid_cents), 0))}</span>
+          <span>{t('charges')}: <b>{money(data.charges.reduce((a: number, c: any) => a + Math.max(0, c.total_cents - c.paid_cents), 0))}</b></span>
         </div>
-        <div class="board perforated"><div class="bays">
+        <table class="rows"><thead><tr><th>{t('photo')}</th><th>{t('name')}</th><th>{t('serial')}</th><th>{t('daily')}</th><th>{t('board')}</th></tr></thead><tbody>
           {#each data.equipment as item}
-            <div class="bay">{#if item.photo_url}<img class="bay-photo st-img-{item.status}" src={item.photo_url} alt="{t('photoAlt')} {item.name}" />{:else}{@html silhouette(item.category, item.status)}{/if}<div class="nm">{item.name}</div>
-              <div class="meta">{item.serial} · {money(item.daily_cents)}</div>
-              <span class="tag st-{item.status}">{statusIcon[item.status]} {t(item.status as Key)}</span></div>
-          {:else}<p>{t('empty')}</p>{/each}
-        </div></div>
+            <tr><td>{#if item.photo_url}<img class="thumb" src={item.photo_url} alt="{t('photoAlt')} {item.name}" />{:else}{@render emptyThumb()}{/if}</td>
+              <td><strong>{item.name}</strong></td><td class="meta">{item.serial}</td><td>{money(item.daily_cents)}</td>
+              <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td></tr>
+          {:else}<tr><td class="empty-cell" colspan="5">{t('empty')}</td></tr>{/each}
+        </tbody></table>
       {:else if tab === 'equipment'}
         <h1>{t('equipment')}</h1>
         <form class="panel" onsubmit={(e) => { e.preventDefault(); act(async () => {
@@ -267,7 +260,7 @@
           <span class="fld-label">{editingId && currentPhoto ? t('changePhoto') : t('photo')}</span>
           {#if photoPreview || currentPhoto}<img class="form-photo" src={photoPreview || currentPhoto} alt="{t('photoAlt')} {eq.name}" />{/if}
           <div class="filepick">
-            <button type="button" class="btn ghost" onclick={() => document.getElementById('eq-photo')?.click()}>▣ {t('choosePhoto')}</button>
+            <button type="button" class="btn ghost" onclick={() => document.getElementById('eq-photo')?.click()}>{t('choosePhoto')}</button>
             <span>{photoFile ? photoFile.name : t('noPhoto')}</span>
           </div>
           <input class="sr-only" id="eq-photo" type="file" tabindex="-1" aria-label={t('photo')} accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onchange={pickPhoto} />
@@ -277,8 +270,8 @@
           {#if editingId}<button type="button" class="btn ghost" onclick={resetEqForm}>{t('cancelEdit')}</button>{/if}</p>
         </form>
         <table class="rows"><thead><tr><th>{t('photo')}</th><th>{t('name')}</th><th>{t('category')}</th><th>{t('daily')}</th><th>{t('board')}</th><th></th></tr></thead><tbody>
-          {#each data.equipment as item}<tr><td>{#if item.photo_url}<img class="thumb" src={item.photo_url} alt="{t('photoAlt')} {item.name}" />{:else}<span class="thumb thumb-empty" aria-hidden="true">{@html silhouette(item.category, item.status)}</span>{/if}</td><td><strong>{item.name}</strong><br />{item.serial}</td><td>{item.category}</td><td>{money(item.daily_cents)}</td>
-            <td><span class="tag st-{item.status}">{statusIcon[item.status]} {t(item.status as Key)}</span></td>
+          {#each data.equipment as item}<tr><td>{#if item.photo_url}<img class="thumb" src={item.photo_url} alt="{t('photoAlt')} {item.name}" />{:else}{@render emptyThumb()}{/if}</td><td><strong>{item.name}</strong><br />{item.serial}</td><td>{item.category}</td><td>{money(item.daily_cents)}</td>
+            <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td>
             <td><button class="btn ghost small" onclick={() => startEdit(item)}>{t('edit')}</button>
             <button class="btn ghost small" onclick={() => act(() => api(`/api/equipment/${item.id}`, { method: 'PATCH', body: JSON.stringify({ status: item.status === 'oficina' ? 'galpao' : 'oficina' }) }))}>{item.status === 'oficina' ? t('galpao') : t('oficina')}</button></td></tr>{/each}
         </tbody></table>
@@ -326,7 +319,7 @@
       {:else}
         <h1>{t('charges')} {@render info('charge', t('infoCharge'))}</h1>
         <table class="rows"><thead><tr><th>{t('contract')}</th><th>{t('total')}</th><th>{t('paid')}</th><th>{t('remaining')}</th><th>{t('installments')}</th><th></th></tr></thead><tbody>
-          {#each data.charges as ch}<tr><td><strong>{ch.label}</strong><br /><span class="tag st-{ch.state}">{statusIcon[ch.state]} {t(ch.state as Key)}</span></td>
+          {#each data.charges as ch}<tr><td><strong>{ch.label}</strong><br /><span class="tag st-{ch.state}">{t(ch.state as Key)}</span></td>
             <td>{money(ch.total_cents)}</td><td>{money(ch.paid_cents)}</td><td>{money(ch.total_cents - ch.paid_cents)}</td>
             <td>{ch.installments}x {money(ch.parts[0])}</td>
             <td>{#if ch.state !== 'paga'}
@@ -338,7 +331,7 @@
       {/if}
     </main>
     <nav class="bottombar" aria-label="Pevra">
-      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}><span>{tabIcon[tb]}</span>{t(tb)}</button>{/each}
+      {#each tabs as tb}<button aria-current={tab === tb ? 'page' : undefined} onclick={() => (tab = tb)}>{@render icon(tb)}{t(tb)}</button>{/each}
     </nav>
   </div>
 {/if}
