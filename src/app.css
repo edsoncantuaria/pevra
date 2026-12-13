@@ -16,10 +16,15 @@ strong{font-weight:600}
 .logo-mark{width:24px;height:24px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;border-radius:5px}
 .spacer{flex:1}
 .company{color:var(--muted)}
-.lang{display:flex;gap:2px}
-.lang button{border:1px solid transparent;background:transparent;color:var(--muted);padding:4px 8px;min-height:28px;border-radius:5px;font-size:12px;font-weight:500}
-.lang button:hover{background:var(--hover);color:var(--ink)}
-.lang button[aria-pressed='true']{background:var(--hover);color:var(--ink);font-weight:600}
+.lang{position:relative}
+.flag{width:20px;height:15px;border-radius:3px;border:1px solid #D0D5DD;object-fit:cover;flex:none}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:0 10px;min-height:32px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.lang-btn:hover{background:var(--hover)}
+.lang-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:60;width:208px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 16px rgba(16,24,40,.12)}
+.lang-menu button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);padding:6px 10px;min-height:36px;border-radius:4px;font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+.lang-menu button:hover{background:var(--hover)}
+.lang-menu button.ativo{background:var(--hover);font-weight:600}
+.lang-check{margin-left:auto}
 .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:6px 14px;min-height:32px;border-radius:5px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 .btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line-strong);font-weight:500}

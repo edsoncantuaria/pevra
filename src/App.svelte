@@ -24,6 +24,12 @@
   let photoPreview = $state('');
   let currentPhoto = $state('');
   let openPicker = $state<string | null>(null);
+  let langOpen = $state(false);
+  const LANGS = [
+    { value: 'pt', label: 'Português (Brasil)', flag: '/flags/br.svg', code: 'PT' },
+    { value: 'en', label: 'English', flag: '/flags/us.svg', code: 'EN' },
+    { value: 'es', label: 'Español', flag: '/flags/es.svg', code: 'ES' },
+  ] as const;
   let infoOpen = $state<string | null>(null);
   let confirmBox = $state<{ body: string; action: string; run: () => void } | null>(null);
   const askConfirm = (body: string, action: string, run: () => void) => { confirmBox = { body, action, run }; };
@@ -166,8 +172,25 @@
 <header class="topbar">
   <div class="logo"><span class="logo-mark">P</span> Pevra</div>
   <div class="spacer"></div>
-  <div class="lang" role="group" aria-label="Idioma / Language / Idioma">
-    {#each ['pt', 'en', 'es'] as l}<button aria-pressed={lang === l} onclick={() => (lang = l as Lang)}>{l.toUpperCase()}</button>{/each}
+  <div class="lang">
+    <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded={langOpen}
+      aria-label="{LANGS.find((l) => l.value === lang)?.code}, {LANGS.find((l) => l.value === lang)?.label}"
+      onclick={() => (langOpen = !langOpen)}>
+      <img class="flag" src={LANGS.find((l) => l.value === lang)?.flag} alt="" width="20" height="15" />
+      {LANGS.find((l) => l.value === lang)?.code}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    {#if langOpen}
+      <div class="lang-menu" role="menu" aria-label="Idioma / Language / Idioma">
+        {#each LANGS as l}
+          <button type="button" role="menuitemradio" aria-checked={lang === l.value} class:ativo={lang === l.value}
+            onclick={() => { lang = l.value; langOpen = false; }}>
+            <img class="flag" src={l.flag} alt="" width="20" height="15" />{l.label}
+            {#if lang === l.value}<svg class="lang-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>{/if}
+          </button>
+        {/each}
+      </div>
+    {/if}
   </div>
   {#if user}<span class="company">{user.company}</span><button class="btn ghost small" onclick={() => act(async () => { await api('/api/auth/logout', { method: 'POST' }); user = null; view = 'landing'; })}>{t('logout')}</button>
   {:else if view !== 'auth'}<button class="btn ghost" onclick={() => { authMode = 'login'; view = 'auth'; }}>{t('login')}</button>{/if}
