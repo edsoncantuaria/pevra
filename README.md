@@ -2,7 +2,7 @@
 
 [Português](README.pt-BR.md) · [Español](README.es.md)
 
-My yard, my rentals. Pevra runs an equipment rental business: a shadow board of the yard (in the yard, booked, out, late, workshop), customers, equipment photos on the board, list and bookings, bookings with period locking, numbered contracts, Pix/card charges in up to 12 installments with partial payments, and returns with inspection and damage charges.
+Yard and rentals. Pevra runs an equipment rental business: a shadow board of the yard (in the yard, booked, out, late, workshop), customers, equipment photos on the board, list and bookings, bookings with period locking, numbered contracts, Pix/card charges in up to 12 installments with partial payments, and returns with inspection and damage charges.
 
 ![Yard board](docs/assets/quadro-1440.png)
 ![Landing](docs/assets/landing-1440.png)

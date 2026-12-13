@@ -2,7 +2,7 @@
 
 [Português](README.pt-BR.md) · [English](README.md)
 
-Mi galpón, mis alquileres. Pevra es el sistema de un alquiler de equipos: tablero de sombras del galpón (en el galpón, reservado, afuera, atrasado, taller), clientes, reservas con bloqueo de período, contrato numerado, cobro con Pix/tarjeta en hasta 12 cuotas y pago parcial, y devolución con inspección y daño.
+Galpón y alquileres. Pevra es el sistema de un alquiler de equipos: tablero de sombras del galpón (en el galpón, reservado, afuera, atrasado, taller), clientes, reservas con bloqueo de período, contrato numerado, cobro con Pix/tarjeta en hasta 12 cuotas y pago parcial, y devolución con inspección y daño.
 
 ![Tablero del galpón](docs/assets/quadro-1440.png)
 ![Landing](docs/assets/landing-1440.png)

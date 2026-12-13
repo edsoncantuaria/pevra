@@ -3,13 +3,13 @@ import { expect, test } from '@playwright/test';
 test('rental flow: register, equipment, customer, booking, pickup, partial payment, return', async ({ page }) => {
   const email = `dona-${Date.now()}@exemplo.example`;
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Meu galpão, minhas locações.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Galpão e locações.' })).toBeVisible();
   await page.getByRole('button', { name: 'Começar agora' }).click();
-  await page.getByLabel('Nome da minha locadora').fill('Locadora Exemplo (fictícia)');
-  await page.getByLabel('Meu e-mail').fill(email);
-  await page.getByLabel('Minha senha').fill('senha-de-teste-123');
-  await page.getByRole('button', { name: 'Criar minha conta' }).click();
-  await expect(page.getByRole('heading', { name: /Meu dia no galpão/ })).toBeVisible();
+  await page.getByLabel('Nome da locadora').fill('Locadora Exemplo (fictícia)');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill('senha-de-teste-123');
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await expect(page.getByRole('heading', { name: /Dia no galpão/ })).toBeVisible();
 
   await page.getByRole('button', { name: /Equipamentos/ }).first().click();
   await page.getByLabel('Nome', { exact: true }).fill('Gerador 15 kVA');
@@ -72,7 +72,7 @@ test('rental flow: register, equipment, customer, booking, pickup, partial payme
 test('landing fits mobile width', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Meu galpão, minhas locações.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Galpão e locações.' })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

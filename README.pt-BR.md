@@ -2,7 +2,7 @@
 
 [English](README.md) · [Español](README.es.md)
 
-Meu galpão, minhas locações. O Pevra é o sistema de uma locadora de equipamentos: quadro de sombras do galpão (no galpão, reservado, na rua, atrasado, oficina), clientes, reservas com trava de período, contrato numerado, cobrança com Pix/cartão em até 12x e pagamento parcial, e devolução com vistoria e avaria.
+Galpão e locações. O Pevra é o sistema de uma locadora de equipamentos: quadro de sombras do galpão (no galpão, reservado, na rua, atrasado, oficina), clientes, reservas com trava de período, contrato numerado, cobrança com Pix/cartão em até 12x e pagamento parcial, e devolução com vistoria e avaria.
 
 ![Quadro do galpão](docs/assets/quadro-1440.png)
 ![Landing](docs/assets/landing-1440.png)
