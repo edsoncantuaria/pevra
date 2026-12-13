@@ -12,8 +12,8 @@ for (const [name, width, height] of [['landing-1440', 1440, 1000], ['landing-390
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 await page.goto(base);
 await page.getByRole('button', { name: 'Entrar' }).first().click();
-await page.getByLabel('Meu e-mail').fill(process.env.DEMO_EMAIL || 'demo@pevra.example');
-await page.getByLabel('Minha senha').fill(process.env.DEMO_PASSWORD || 'demo-pevra-123');
+await page.getByLabel('E-mail').fill(process.env.DEMO_EMAIL || 'demo@pevra.example');
+await page.getByLabel('Senha').fill(process.env.DEMO_PASSWORD || 'demo-pevra-123');
 await page.getByRole('button', { name: 'Entrar' }).last().click();
 await page.waitForTimeout(800);
 await page.screenshot({ path: `${out}/quadro-1440.png` });
