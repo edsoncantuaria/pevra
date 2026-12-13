@@ -4,7 +4,7 @@ test('rental flow: register, equipment, customer, booking, pickup, partial payme
   const email = `dona-${Date.now()}@exemplo.example`;
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Galpão e locações.' })).toBeVisible();
-  await page.getByRole('button', { name: 'Começar agora' }).click();
+  await page.getByRole('button', { name: 'Abrir o galpão' }).click();
   await page.getByLabel('Nome da locadora').fill('Locadora Exemplo (fictícia)');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill('senha-de-teste-123');

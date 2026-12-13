@@ -138,11 +138,58 @@
     eqOpen = true;
   }
   const demoBoard = [
-    { name: 'Gerador 15 kVA', category: 'gerador', status: 'galpao' },
-    { name: 'Andaime tubular', category: 'andaime', status: 'rua' },
-    { name: 'Betoneira 400 L', category: 'betoneira', status: 'atrasado' },
-    { name: 'Compressor 10 pcm', category: 'compressor', status: 'reservado' },
+    { id: 'gerador', name: 'Gerador 15 kVA', category: 'gerador', status: 'galpao', daily: 45000, deposit: 100000, lift: 0, slot: 152 },
+    { id: 'andaime', name: 'Andaime tubular 2x2', category: 'andaime', status: 'rua', daily: 9000, deposit: 30000, lift: 16, slot: 196 },
+    { id: 'betoneira', name: 'Betoneira 400 L', category: 'betoneira', status: 'atrasado', daily: 18000, deposit: 50000, lift: 4, slot: 164 },
+    { id: 'compressor', name: 'Compressor 10 pcm', category: 'compressor', status: 'reservado', daily: 22000, deposit: 60000, lift: 10, slot: 152 },
   ];
+  // Silhuetas próprias do galpão (viewBox 120x120) — cheias em casa, contorno vazado na rua.
+  const SIL: Record<string, string> = {
+    gerador: '<rect x="24" y="20" width="20" height="10" rx="2"/><rect x="26" y="30" width="16" height="24"/><path d="M16 54h88v36a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z"/><rect x="66" y="40" width="26" height="14" rx="2"/><rect x="12" y="88" width="96" height="6" rx="2"/><circle cx="34" cy="98" r="9"/><circle cx="86" cy="98" r="9"/>',
+    andaime: '<rect x="26" y="12" width="10" height="96"/><rect x="84" y="12" width="10" height="96"/><rect x="26" y="12" width="68" height="10"/><rect x="26" y="48" width="68" height="10"/><rect x="26" y="86" width="68" height="10"/><path d="M31 82 89 44v12L31 94z"/>',
+    betoneira: '<rect x="30" y="22" width="66" height="36" rx="18" transform="rotate(-16 63 40)"/><path d="M44 56h11l-7 36H38z"/><path d="M77 56h11l7 36H85z"/><rect x="40" y="90" width="44" height="7" rx="2"/><circle cx="90" cy="97" r="9"/>',
+    compressor: '<rect x="14" y="60" width="92" height="32" rx="16"/><rect x="28" y="90" width="8" height="16"/><rect x="86" y="90" width="8" height="16"/><rect x="30" y="36" width="32" height="26" rx="3"/><rect x="64" y="44" width="14" height="18" rx="2"/><rect x="80" y="28" width="8" height="24"/><rect x="80" y="26" width="22" height="8" rx="4"/>',
+  };
+  // Vinhetas a giz das etapas (cadastrar → reservar → cobrar/devolver).
+  const VIG: Record<string, string> = {
+    s1: '<path d="M30 4v14a9 9 0 0 0 18 0"/><rect x="16" y="36" width="48" height="34" rx="4"/><circle cx="24" cy="44" r="3"/><path d="M28 56h24M28 63h14"/><path d="M80 54h40"/><path d="M110 46l10 8-10 8"/>',
+    s2: '<rect x="18" y="30" width="104" height="46" rx="4"/><path d="M18 44h104"/><path d="M34 20v12M106 20v12"/><rect x="58" y="52" width="24" height="15" rx="2"/><path d="M62 52v-5a8 8 0 0 1 16 0v5"/>',
+    s3: '<rect x="20" y="16" width="44" height="66" rx="3"/><path d="M28 32h28M28 42h28M28 52h16"/><path d="M74 80c38 6 52-28 32-52"/><path d="M112 36l-6-10-10 5"/><path d="M112 12v10a9 9 0 0 1-18 0"/>',
+  };
+  let fichaId = $state<string | null>(null);
+  let demoAway = $state<Record<string, boolean>>({});
+  const planoRooms = [
+    { id: 'galpao', icon: '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18M8 10v8M13 10v8M18 10v8"/>' },
+    { id: 'cadastrar', icon: '<rect x="4" y="9" width="16" height="11" rx="2"/><circle cx="8" cy="13" r="1.6"/><path d="M12 16h5"/>' },
+    { id: 'reservar', icon: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="9" y="13" width="6" height="4" rx="1"/>' },
+    { id: 'cobrar', icon: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/>' },
+  ] as const;
+  let planoAtivo = $state('galpao');
+  const isAway = (item: (typeof demoBoard)[number]) =>
+    (item.status === 'rua' || item.status === 'atrasado') ? !demoAway[item.id] : !!demoAway[item.id];
+  const wallWord = (item: (typeof demoBoard)[number]) =>
+    isAway(item) ? (item.status === 'atrasado' ? 'atrasado' : 'rua') : (item.status === 'reservado' ? 'reservado' : 'galpao');
+  const fichaItem = $derived(demoBoard.find((b) => b.id === fichaId) ?? null);
+  function toggleFicha(id: string) { fichaId = fichaId === id ? null : id; }
+  function toggleDemo() {
+    if (!fichaId) return;
+    demoAway = { ...demoAway, [fichaId]: !demoAway[fichaId] };
+  }
+  function goTo(id: string) {
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  }
+  $effect(() => {
+    if (view !== 'landing') return;
+    const obs = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) planoAtivo = e.target.id;
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    for (const id of ['galpao', 'cadastrar', 'reservar', 'cobrar']) {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    }
+    return () => obs.disconnect();
+  });
   const tabs = ['board', 'equipment', 'customers', 'reservations', 'charges'] as const;
   const tabIcon: Record<string, string> = {
     board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
@@ -183,7 +230,7 @@
   {#if infoOpen === id}<span class="info-pop" role="note">{text}<button aria-label={t('close')} onclick={() => (infoOpen = null)}>×</button></span>{/if}</span>
 {/snippet}
 
-<header class="topbar">
+<header class="topbar" class:topbar-wall={view !== 'app'}>
   <div class="logo"><span class="logo-mark">P</span> Pevra</div>
   <div class="spacer"></div>
   <div class="lang">
@@ -316,29 +363,89 @@
 {/if}
 
 {#if view === 'landing'}
-  <main>
-    <section class="hero"><div class="hero-inner">
+  <main class="wall" id="galpao">
+    <section class="wall-hero">
+      <div class="wall-copy">
         <h1>{t('tagline')}</h1>
         <p>{t('sub')}</p>
-        <button class="btn" onclick={() => { authMode = 'register'; view = 'auth'; }}>{t('start')}</button>
-    </div></section>
-    <section class="demo"><div class="board" aria-label={t('board')}>
-      <div class="board-head"><h2>{t('today')}</h2>{@render info('board', t('infoBoard'))}</div>
-      <table class="rows"><tbody>
-        {#each demoBoard as item}
-          <tr><td><strong>{item.name}</strong></td>
-            <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td></tr>
-        {/each}
-      </tbody></table>
-    </div></section>
-    <section class="flow"><div class="flow-inner">
-      <section><div class="num">1</div><h3>{t('flow1')}</h3><p>{t('flow1d')}</p></section>
-      <section><div class="num">2</div><h3>{t('flow2')}</h3><p>{t('flow2d')}</p></section>
-      <section><div class="num">3</div><h3>{t('flow3')}</h3><p>{t('flow3d')}</p></section>
-    </div></section>
+        <button class="btn brand" onclick={() => { authMode = 'register'; view = 'auth'; }}>{t('start')}</button>
+      </div>
+      <section class="wall-board" aria-label="{t('baySign')} — {t('demoData')}">
+        <div class="wall-sign">
+          <span class="stencil">{t('baySign')}</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="chip-demo">{t('demoData')}</span>
+          {@render info('wall', t('infoBoard'))}
+        </div>
+        <div class="vaos">
+          {#each demoBoard as item, i}
+            <button type="button" class="vao" class:away={isAway(item)} style="--lift:{item.lift}px; --slot-h:{item.slot}px"
+              aria-expanded={fichaId === item.id} aria-controls="ficha" onclick={() => toggleFicha(item.id)}>
+              <span class="vao-num" aria-hidden="true">0{i + 1}</span>
+              <svg class="vao-hook" width="32" height="26" viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M13 2v12a8 8 0 0 0 16 0V8"/></svg>
+              <span class="vao-slot" aria-hidden="true">
+                <svg class="sil sil-outline stc-{wallWord(item)}" viewBox="0 0 120 120">{@html SIL[item.category]}</svg>
+                <svg class="sil sil-full" viewBox="0 0 120 120">{@html SIL[item.category]}</svg>
+              </span>
+              <span class="vao-name">{item.name}</span>
+              <span class="vao-state stc-{wallWord(item)}">{t(wallWord(item) as Key)}</span>
+            </button>
+          {/each}
+        </div>
+        {#if fichaItem}
+          {@const away = isAway(fichaItem)}{@const word = wallWord(fichaItem)}
+          <aside class="ficha" id="ficha" role="region" aria-labelledby="ficha-title">
+            <button type="button" class="ficha-x" aria-label={t('close')} onclick={() => (fichaId = null)}>×</button>
+            <h2 id="ficha-title">{fichaItem.name}</h2>
+            <p class="ficha-state st-{word}"><span class="tag st-{word}">{t(word as Key)}</span></p>
+            <dl class="ficha-grid">
+              <div><dt>{t('dailyShort')}</dt><dd>{money(fichaItem.daily)}</dd></div>
+              <div><dt>{t('depositShort')}</dt><dd>{money(fichaItem.deposit)}</dd></div>
+            </dl>
+            <p class="ficha-note">
+              {#if word === 'atrasado'}{t('lateHint')} {t('lockedPeriod')}{:else if away || word === 'reservado'}{t('lockedPeriod')}{:else}{t('freeYard')}{/if}
+            </p>
+            <button type="button" class="btn brand" onclick={toggleDemo}>{t(away ? 'demoIn' : 'demoOut')}</button>
+          </aside>
+        {/if}
+      </section>
+    </section>
+    <section class="flow">
+      <div class="flow-inner">
+        <section class="step" id="cadastrar">
+          <div class="step-num" aria-hidden="true">01</div>
+          <div class="step-txt"><h3>{t('flow1')}</h3><p>{t('flow1d')}</p></div>
+          <svg class="step-vig" viewBox="0 0 140 100" aria-hidden="true">{@html VIG.s1}</svg>
+        </section>
+        <section class="step alt" id="reservar">
+          <div class="step-num" aria-hidden="true">02</div>
+          <div class="step-txt"><h3>{t('flow2')}</h3><p>{t('flow2d')}</p></div>
+          <svg class="step-vig" viewBox="0 0 140 100" aria-hidden="true">{@html VIG.s2}</svg>
+        </section>
+        <section class="step" id="cobrar">
+          <div class="step-num" aria-hidden="true">03</div>
+          <div class="step-txt"><h3>{t('flow3')}</h3><p>{t('flow3d')}</p></div>
+          <svg class="step-vig" viewBox="0 0 140 100" aria-hidden="true">{@html VIG.s3}</svg>
+        </section>
+      </div>
+    </section>
   </main>
+  <footer class="floor">
+    <span class="floor-mark" aria-hidden="true">PEVRA</span>
+    <p>{t('footerNote')}</p>
+  </footer>
+  <nav class="plano" aria-label={t('board')}>
+    {#each planoRooms as room}
+      <button type="button" class:ativo={planoAtivo === room.id} aria-current={planoAtivo === room.id ? 'true' : undefined}
+        aria-label="{t(room.id === 'galpao' ? 'navYard' : room.id === 'cadastrar' ? 'navRegister' : room.id === 'reservar' ? 'navBook' : 'navCharge')}"
+        onclick={() => goTo(room.id)}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html room.icon}</svg>
+        <span aria-hidden="true">{t(room.id === 'galpao' ? 'navYard' : room.id === 'cadastrar' ? 'navRegister' : room.id === 'reservar' ? 'navBook' : 'navCharge')}</span>
+      </button>
+    {/each}
+  </nav>
 {:else if view === 'auth'}
-  <main><form class="auth" onsubmit={submitAuth}>
+  <main class="wall-auth"><form class="auth" onsubmit={submitAuth}>
     <h1>{authMode === 'register' ? t('register') : authMode === 'login' ? t('login') : t('resetTitle')}</h1>
     {#if authMode === 'register'}<label for="company">{t('company')}</label><input id="company" bind:value={auth.company} required />{/if}
     {#if authMode !== 'reset'}<label for="email">{t('email')}</label><input id="email" type="email" bind:value={auth.email} required autocomplete="email" />{/if}
@@ -369,7 +476,7 @@
             <tr>
               <td><strong>{item.name}</strong></td><td class="meta">{item.serial}</td><td>{money(item.daily_cents)}</td>
               <td><span class="tag st-{item.status}">{t(item.status as Key)}</span></td></tr>
-          {:else}<tr><td class="empty-cell" colspan="4"><span class="empty">{t('emptyBoard')}</span><button class="btn" onclick={() => { resetEqForm(); eqOpen = true; }}>{t('newEquipment')}</button></td></tr>{/each}
+          {:else}<tr><td class="empty-cell" colspan="4"><svg class="empty-sil" viewBox="0 0 120 120" aria-hidden="true">{@html SIL.gerador}</svg><span class="empty">{t('emptyBoard')}</span><button class="btn" onclick={() => { resetEqForm(); eqOpen = true; }}>{t('newEquipment')}</button></td></tr>{/each}
         </tbody></table>
       {:else if tab === 'equipment'}
         <div class="page-head"><h1>{t('equipment')}</h1><button class="btn" onclick={() => { resetEqForm(); eqOpen = true; }}>{t('newEquipment')}</button></div>
