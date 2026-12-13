@@ -82,7 +82,7 @@ app.post('/api/auth/logout', async (c) => {
 
 export function buildResetEmail(from: string, to: string, link: string): string {
   return [`From: ${from}`, `To: ${to}`, 'Subject: Pevra - redefinir senha', 'Content-Type: text/plain; charset=utf-8', '',
-    'Recebi um pedido para redefinir a senha da sua conta Pevra.', `Abra este link em até 1 hora: ${link}`,
+    'Foi recebido um pedido para redefinir a senha da sua conta Pevra.', `Abra este link em até 1 hora: ${link}`,
     'Se não foi você, ignore esta mensagem.'].join('\r\n');
 }
 async function sendSmtp(env: Env, to: string, message: string): Promise<void> {
