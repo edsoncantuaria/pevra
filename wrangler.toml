@@ -1,6 +1,8 @@
 name = "pevra"
 main = "src/worker/index.ts"
 compatibility_date = "2025-06-01"
+workers_dev = true
+routes = [{ pattern = "pevra.edsondev.com.br", custom_domain = true }]
 
 [assets]
 directory = "./dist"
@@ -10,11 +12,11 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "pevra-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f802f71c-274c-4b08-8983-07c6c00c5984"
 migrations_dir = "migrations"
 
 [vars]
-APP_URL = "http://127.0.0.1:8871"
+APP_URL = "https://pevra.edsondev.com.br"
 
 # Fotos dos equipamentos. Local: wrangler dev --local simula o R2.
 # Produção: npx wrangler r2 bucket create pevra-photos (antes do deploy).

@@ -1,0 +1,12 @@
+{
+  "slug": "pevra",
+  "destino": "workers",
+  "subdominio": "pevra.edsondev.com.br",
+  "modo": "demo-publica",
+  "health": "/api/health",
+  "build": "npm run build",
+  "test": "npm test",
+  "env_demo": {
+    "DEMO_MODE": "true"
+  }
+}
