@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { MorphIcon } from 'morphicons/svelte';
   import { dict, type Lang, type Key } from './lib/i18n';
 
   let lang = $state<Lang>('pt');
@@ -205,7 +206,7 @@
   <div class="picker">
     <button type="button" class="picker-btn" id={id} aria-haspopup="listbox" aria-expanded={openPicker === id}
       aria-labelledby="{id}-label {id}" onclick={() => (openPicker = openPicker === id ? null : id)}>
-      <span>{options.find((o) => o.value === value)?.label ?? t('selectHint')}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <span>{options.find((o) => o.value === value)?.label ?? t('selectHint')}</span><MorphIcon icon={openPicker === id ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} size={16} strokeWidth={1.7} reducedMotion="user" aria-hidden="true" />
     </button>
     {#if openPicker === id}
       <div class="picker-list" role="listbox" aria-labelledby="{id}-label" tabindex="-1" onkeydown={pickerKey}>
@@ -239,7 +240,7 @@
       onclick={() => (langOpen = !langOpen)}>
       <img class="flag" src={LANGS.find((l) => l.value === lang)?.flag} alt="" width="20" height="15" />
       {LANGS.find((l) => l.value === lang)?.code}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <MorphIcon icon={langOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} size={14} strokeWidth={1.7} reducedMotion="user" aria-hidden="true" />
     </button>
     {#if langOpen}
       <div class="lang-menu" role="menu" aria-label="Idioma / Language / Idioma">
