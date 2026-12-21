@@ -1,32 +1,34 @@
 {
   "nome": "Pevra",
   "slug": "pevra",
-  "descricao": "Locação de equipamentos: galpão com vãos por equipamento, reserva sem choque de período, contrato numerado, caução, cobrança Pix/cartão até 12x parcial, vistoria na devolução e foto do equipamento.",
-  "conceito": "A parede do galpão com a sombra de cada equipamento: vazio é o que saiu, sombra cheia é o que está em casa.",
+  "descricao": "Locação de equipamentos: quadro de disponibilidade por período, reserva sem choque, contrato numerado, caução, cobrança Pix/cartão até 12x parcial, entrega, devolução com vistoria e oficina, relatório e exportação.",
+  "conceito": "Pátio e ficha de retirada: o quadro de disponibilidade mostra cada equipamento em uma faixa de dias (livre, reservado, na rua, oficina) e a ficha de retirada concentra contrato, caução e cobrança.",
+  "fingerprint": {
+    "layout": "Quadro de disponibilidade: equipamentos em linhas com foto e faixa de dias a partir de hoje; detalhe em drawer sob demanda; lista+estado no celular. Landing editorial assimétrica com foto real de equipamento em moldura reta e prova interativa do período.",
+    "tipografia": "Saira Semi Condensed 500/600 (títulos, valores, números de diária/caução/período, tabular) + Karla 400/500/600 (interface), pacotes @fontsource embutidos, peso máximo 600.",
+    "cor_campo": "Concreto frio #E9E7E2 no trabalho, superfície #FBFAF7, sidebar grafite quente #2A2620 só para navegação, tinta #211D16; acento amarelo-obra contido #8A6508 (AA em texto sobre claro) / #E3B226 preenchido com texto #211D16; verde só disponível/pago, âmbar reservado/atraso leve, vermelho atrasado/avaria/erro, azul só informação.",
+    "forma": "Barras de período em faixa de dias com borda reta, ficha de retirada com cabeçalho de contrato numerado e marcas de corte; raio máx 6, sem sombra decorativa, sem pílula decorativa.",
+    "navegacao": "Sidebar grafite colapsável para coluna só de ícones (tooltip próprio, aria-label, estado persistido) no desktop; barra inferior de 5 destinos no celular; sem numeração/contador em menu.",
+    "movimento": "A barra do período assenta na faixa do equipamento ao escolher datas e recua quando o período bate em outra reserva (choque) — transform/opacity, reduced-motion mostra o estado final."
+  },
+  "comparacao": "Contra Orvik (carvão+laranja, colunas técnico, trilho): difere em layout, tipografia, forma, movimento e cor de acento (5/6); contra Vekaro (grafite, navbar+busca de placa): difere em layout, tipografia, cor, navegação, movimento (5/6); contra Rodek/Kordo/Habora: ≥5/6. Sidebar colapsável coincide só na categoria de navegação com Orvik/Habora, aceitável (≥4/6 nas demais).",
   "paleta": [
-    "#27451F campo-verde-galpao (parede da landing, lateral e barra inferior do app)",
-    "#182E12 campo-profundo (etapas da parede e planta baixa no pé)",
-    "#122508 chao-galpao (rodapé)",
-    "#E9EBE2 marfim-galpao (silhuetas e texto na parede; fundo do app logado)",
-    "#F7F7F1 papel-superficie (fichas, tabelas e modais)",
-    "#1C2113 tinta",
-    "#5B6249 tinta-secundaria",
-    "#E8B400 acento-amarelo (ação, foco, etiqueta; CTA com texto #182E12 AA)",
-    "#7A6100 foco-amarelo-escuro (foco sobre fundo claro)",
-    "#175CD3 rua", "#B42318 atrasado", "#6941C6 reservado", "#B54708 oficina", "#067647 pago"
+    "#E9E7E2 concreto (fundo do trabalho)",
+    "#FBFAF7 superficie",
+    "#2A2620 grafite quente (sidebar, landing escura)",
+    "#211D16 tinta",
+    "#8A6508 amarelo-obra texto/foco sobre claro",
+    "#E3B226 amarelo-obra preenchido (texto #211D16)",
+    "#2F6B3A disponivel/pago", "#9A5B00 reservado/atraso leve", "#B3261E atrasado/avaria/erro", "#1F5F8B informacao"
   ],
-  "fontes": ["Encode Sans Variable"],
-  "forma": "parede do galpão em verde profundo com o quadro de sombras: silhuetas próprias em SVG (gerador, andaime, betoneira, compressor) penduradas em ganchos numerados em vão fixo; fora de casa fica só o contorno vazado na cor do estado com etiqueta de palavra; ficha curta em papel claro; raio 4-6",
-  "navegacao": "landing: as seções seguem a parede (vãos → cadastrar → reservar → cobrar/devolver) e, no celular, planta baixa simplificada no pé como navegação; app logado: lateral verde-galpão com marcador amarelo no item ativo, que vira barra inferior verde no celular",
+  "fontes": ["Saira Semi Condensed 500/600", "Karla 400/500/600"],
+  "icone": "lucide Forklift (lucide-static) em quadrado grafite raio 6 com acento amarelo",
   "anti_padrao": [
-    "hero em 2 colunas com screenshot",
+    "metafora mandando na tela",
+    "numeracao como estrutura",
+    "silhueta/SVG artesanal de equipamento",
     "grade de cards iguais",
-    "landing clarinha enterprise genérica",
-    "filete de 2px como única identidade",
-    "trocar tudo para Inter genérico",
-    "catálogo em cards",
-    "Gantt como tela principal"
-  ],
-  "campo": "verde-galpão profundo #27451F ocupando a landing e as superfícies estruturais do app (lateral/barra inferior), marfim #E9EBE2 na parede e como fundo do app, amarelo #E8B400 contido em ação, foco e etiqueta",
-  "layout": "Forma: parede do galpão verde com quadro de sombras — silhueta cheia em casa, contorno vazado na rua, ganchos e vão numerado, ficha em papel claro; Navegação: seções seguindo a parede e planta baixa no pé no celular, lateral verde-galpão no app que vira barra inferior; Anti-padrão: hero em 2 colunas com screenshot, catálogo em cards, Gantt como tela principal, landing clarinha genérica, Inter genérico; Campo: verde profundo #27451F com marfim #E9EBE2 e amarelo contido #E8B400 em ação e foco; locação de equipamentos em Svelte 5 + Hono + Cloudflare Workers/D1; animação-assinatura: o equipamento se solta da parede na retirada (silhueta desliza/esmaece e fica o contorno) e encaixa de volta na devolução, reversível, só transform/opacity, reduced-motion troca direto"
+    "verde saturado como campo",
+    "Inter/branco/CTA preto generico"
+  ]
 }

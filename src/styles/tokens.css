@@ -1,0 +1,18 @@
+@import '@fontsource/saira-semi-condensed/latin-500.css';
+@import '@fontsource/saira-semi-condensed/latin-600.css';
+@import '@fontsource/karla/latin-400.css';
+@import '@fontsource/karla/latin-500.css';
+@import '@fontsource/karla/latin-600.css';
+@import '@fontsource/karla/latin-ext-400.css';
+
+:root {
+  --bg: #e9e7e2; --surface: #fbfaf7; --ink: #211d16; --ink2: #5e574b; --line: #d2cec4; --line2: #e2dfd7;
+  --side: #2a2620; --side-ink: #e9e4d8; --side-dim: #a89f8e; --side-line: #3d372e;
+  --accent: #e3b226; --accent-ink: #755405; --accent-soft: #f4e3ad;
+  --free: #2f6b3a; --free-soft: #dcebdc; --held: #7d4a00; --held-soft: #f3e1c4;
+  --out: #e3b226; --late: #b3261e; --late-soft: #f6d9d6; --shop: #4f493f; --shop-soft: #dedad2; --info: #1f5f8b;
+  --font-display: 'Saira Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-ui: 'Karla', system-ui, sans-serif;
+  --r: 6px; --ease: cubic-bezier(.2, .7, .2, 1); --t-fast: 140ms; --t-mid: 320ms;
+  --side-w: 232px; --side-w-min: 64px;
+}
